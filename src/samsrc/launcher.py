@@ -116,6 +116,10 @@ def opm_sim() -> NoReturn:
     _native("OPMsim")
 
 
+def niftipeak_c() -> NoReturn:
+    _native("NIFTIPeak-c")
+
+
 def sam_3d() -> NoReturn:
     _native("sam_3d")
 

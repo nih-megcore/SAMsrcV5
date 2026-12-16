@@ -46,6 +46,44 @@ SAM_DEPS_ROOT=/path/to/deps python -m pip install .
 
 The legacy `make` build remains supported on Unix-like development systems.
 
+## NIFTIPeak
+
+Find peaks in a single 3D SAM NIfTI image with `NIFTIPeak` (NiBabel) or
+`NIFTIPeak-c` (native NIfTI C library). Wheel installations provide both commands.
+
+```sh
+NIFTIPeak -r recording.ds -m Spike.param
+NIFTIPeak-c -r recording.ds -i /path/to/image.nii.gz -n 20
+```
+
+`-m` selects the `sam_epi` image named `<dataset>,<parameter>.nii` (or `.nii.gz`)
+in the input SAM root's `Image` directory. `OutName` and `ImageDirectory` in the
+parameter file override the image name and directory. `-i` can select an
+explicit path or a basename in the SAM input root, or in `ImageDirectory` when
+configured. Use `-i` with `-m` to select a file and retain the V5 peak search.
+The commands accept `-i_SAMdir` and `-o_SAMdir` for separate input and output roots.
+
+The V5 search finds positive peaks in a 3×3×3 neighborhood and reports up to 50.
+Using `-i` alone selects the legacy absolute-value radius search and reports up
+to 10. In that mode, `-s` sets the search radius in centimeters, with twice the
+third-axis voxel spacing as the default. `-t` overrides the RMS threshold of
+the nonzero voxels, and `-n` sets the maximum count.
+
+Both commands write `<image>.max` and `<image>.peaks.nii.gz` under the output
+SAM root's `Max` directory. The `.max` file contains CTF head coordinates in
+centimeters and a peak value on each row. Use original CTF head-space volumes
+when generating targets for `sam_wts`. In AFNI, select the `.peaks.nii.gz`
+volume as the overlay on an underlay in the same space. Only the selected peak
+voxels carry values in the overlay.
+
+For a native source build, install the `nifti_clib` development headers and
+libraries (`nifti2` and `znz`) and zlib, then run
+`make SAM_ENABLE_NIFTIPEAK_C=1` or configure CMake with
+`-DSAM_ENABLE_NIFTIPEAK_C=ON`. CMake also accepts `SAM_DEPS_ROOT`. With Make,
+set `NIFTI_CFLAGS` and `NIFTI_LIBS` if the libraries are in a custom location.
+To run the wheel's native binary directly, invoke `samsrc/_bin/NIFTIPeak-c`
+(or `NIFTIPeak-c.exe` on Windows) from the installed package directory.
+
 ## BIDS fiducials to AFNI
 
 Convert a BIDS T1w NIfTI image and the `AnatomicalLandmarkCoordinates` from its

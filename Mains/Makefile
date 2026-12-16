@@ -2,7 +2,7 @@ include ../config/Makefile.local
 
 sprogs = SAMcov SAMwts SAM3d SAM4d SAMers SAMepi SAMpower SAMsimulate OPMsim #PatchWts SAM3dc ROIwts SAM4dc
 
-mprogs = orthohull
+mprogs = orthohull NIFTIPeak
 
 scripts = 3dNormalize FSnormals ROIbuilder
 

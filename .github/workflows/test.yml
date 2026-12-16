@@ -30,7 +30,7 @@ jobs:
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ccache libfftw3-dev libgsl-dev
+          sudo apt-get install --yes ccache libfftw3-dev libgsl-dev libnifti2-dev libznz-dev zlib1g-dev
           python -m pip install "mne>=1.5" "nibabel>=5" "pytest>=8"
 
       - name: Restore compiler cache
@@ -45,6 +45,7 @@ jobs:
         run: >-
           make test-unit
           CC="ccache gcc"
+          SAM_ENABLE_NIFTIPEAK_C=1
           PYTEST_ARGS="--junitxml=${{ github.workspace }}/unit-junit.xml"
 
       - name: Upload unit test report

@@ -81,6 +81,8 @@ def test_all_console_entry_points_are_installed() -> None:
         "fiddist.py",
         "meshnorm",
         "mkGiiAtlas.py",
+        "NIFTIPeak",
+        "NIFTIPeak-c",
         "OPMsim",
         "orthohull",
         "orthohull.py",
@@ -122,6 +124,36 @@ def test_1dstats_round_trip() -> None:
     assert result.returncode == 0
     values = [float(value) for value in result.stdout.split()]
     assert values[:4] == pytest.approx([4.0, 2.5, 5.0 / 3.0, 10.0])
+
+
+def test_niftipeak_commands_and_standalone_binary(tmp_path: Path) -> None:
+    import nibabel as nib
+    import numpy as np
+
+    dataset = tmp_path / "test.ds"
+    dataset.mkdir()
+    data = np.zeros((5, 5, 5), dtype=np.int16)
+    data[3, 2, 1] = 8
+    image = tmp_path / "test.nii.gz"
+    nib.save(nib.Nifti1Image(data, np.diag([2.0, 2.0, 2.0, 1.0])), image)
+    args = ["-r", str(dataset), "-i", str(image), "-t", "1"]
+    for command in ("NIFTIPeak", "NIFTIPeak-c"):
+        output = tmp_path / command
+        result = run(command, *args, "-o_SAMdir", str(output))
+        assert result.returncode == 0, result.stdout + result.stderr
+        np.testing.assert_allclose(np.loadtxt(output / "Max" / "test.max"), [.4, -.6, .2, 8])
+        np.testing.assert_array_equal(nib.load(output / "Max" / "test.peaks.nii.gz").get_fdata(), data)
+
+    binary = "NIFTIPeak-c.exe" if os.name == "nt" else "NIFTIPeak-c"
+    bundled = importlib.resources.files("samsrc").joinpath("_bin", binary)
+    with importlib.resources.as_file(bundled) as path:
+        output = tmp_path / "standalone"
+        result = subprocess.run(
+            [path, *args, "-o_SAMdir", str(output)],
+            env={**os.environ, "PATH": str(tmp_path)}, text=True, capture_output=True,
+        )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (output / "Max" / "test.max").is_file()
 
 
 def test_windows_native_path_includes_repaired_dlls(tmp_path: Path) -> None:

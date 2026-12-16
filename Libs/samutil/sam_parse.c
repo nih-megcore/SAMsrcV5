@@ -8,6 +8,8 @@ with overrides from command line and environment variables. */
 #include <time.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 
 /* Parameter linked list head. */
 
@@ -701,8 +703,9 @@ int intfn(int argc, char **argv, int i, PARM *p)
 
     REQ1();
 
+    errno = 0;
     l = strtol(argv[i], &s, 10);
-    if (*s != '\0') {
+    if (s == argv[i] || *s != '\0' || errno == ERANGE || l < INT_MIN || l > INT_MAX) {
         fatalerr("%s: badly formed number '%s'", argv[i-1], argv[i]);
     }
     p->ptr = new(int);

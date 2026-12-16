@@ -55,6 +55,7 @@ jobs:
           install: >-
             curl
             make
+            mingw-w64-x86_64-cmake
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-ninja
             tar
@@ -72,6 +73,7 @@ jobs:
         if: matrix.platform == 'windows'
         shell: msys2 {0}
         env:
+          CMAKE_GENERATOR: Ninja
           SAM_BUILD_JOBS: "3"
           SAM_DEPS_CACHE: /c/sam-deps-cache
           SAM_DEPS_PREFIX: /c/sam-deps
@@ -90,6 +92,7 @@ jobs:
           CIBW_ARCHS: ${{ matrix.arch }}
           CIBW_BEFORE_ALL_LINUX: >-
             yum install -y curl gzip make &&
+            (command -v cmake >/dev/null || yum install -y cmake3) &&
             SAM_DEPS_CACHE=/tmp/sam-deps-cache
             SAM_DEPS_PREFIX=/opt/sam-deps
             SAM_BUILD_JOBS=3
@@ -112,8 +115,8 @@ jobs:
           for wheel in wheelhouse/*.whl; do
             dependencies="$(auditwheel show "$wheel")"
             echo "$dependencies"
-            if grep -Eiq 'lib(gsl|fftw)' <<<"$dependencies"; then
-              echo "GSL or FFTW remained a shared wheel dependency" >&2
+            if grep -Eiq 'lib(gsl|fftw|nifti2|znz)' <<<"$dependencies"; then
+              echo "A bundled native library remained a shared wheel dependency" >&2
               exit 1
             fi
           done
@@ -125,8 +128,8 @@ jobs:
           for wheel in wheelhouse/*.whl; do
             dependencies="$(delocate-listdeps "$wheel")"
             echo "$dependencies"
-            if grep -Eiq 'lib(gsl|fftw)' <<<"$dependencies"; then
-              echo "GSL or FFTW remained a shared wheel dependency" >&2
+            if grep -Eiq 'lib(gsl|fftw|nifti2|znz)' <<<"$dependencies"; then
+              echo "A bundled native library remained a shared wheel dependency" >&2
               exit 1
             fi
           done
@@ -139,8 +142,8 @@ jobs:
           Get-ChildItem wheelhouse/*.whl | ForEach-Object {
             $dependencies = python -m delvewheel show --analyze-existing-exes $_.FullName | Out-String
             Write-Output $dependencies
-            if ($dependencies -match '(?i)(gsl|fftw)') {
-              throw 'GSL or FFTW remained a shared wheel dependency'
+            if ($dependencies -match '(?i)(gsl|fftw|nifti2|znz|zlib)') {
+              throw 'A bundled native library remained a shared wheel dependency'
             }
           }
 

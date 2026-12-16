@@ -10,6 +10,7 @@ endif()
 
 option(SAM_ENABLE_OPENMP "Build parallel SAM programs when OpenMP is available" ON)
 option(SAM_BUILD_TESTING "Build native SAM test helpers" ${BUILD_TESTING})
+option(SAM_ENABLE_NIFTIPEAK_C "Build the standalone NIFTIPeak command with nifti_clib" OFF)
 set(SAM_DEPS_ROOT "$ENV{SAM_DEPS_ROOT}" CACHE PATH "Prefix containing FFTW and GSL")
 
 if(SAM_DEPS_ROOT)
@@ -206,6 +207,27 @@ sam_add_program(sam_power Mains/SAMpower/SAMpower.c sam_power)
 sam_add_program(sam_simulate Mains/SAMsimulate/SAMsimulate.c sam_simulate)
 sam_add_program(opm_sim Mains/OPMsim/OPMsim.c OPMsim)
 
+if(SAM_ENABLE_NIFTIPEAK_C)
+  find_path(NIFTI2_INCLUDE_DIR nifti2_io.h PATH_SUFFIXES nifti)
+  find_library(NIFTI2_LIBRARY NAMES nifti2)
+  find_library(ZNZ_LIBRARY NAMES znz)
+  if(NOT NIFTI2_INCLUDE_DIR OR NOT NIFTI2_LIBRARY OR NOT ZNZ_LIBRARY)
+    message(FATAL_ERROR "NIFTIPeak-c requires nifti2_io.h, libnifti2, and libznz; set SAM_DEPS_ROOT or CMAKE_PREFIX_PATH")
+  endif()
+  if(SAM_DEPS_ROOT)
+    set(ZLIB_ROOT "${SAM_DEPS_ROOT}")
+    find_file(SAM_ZLIB_ARCHIVE NAMES libz.a libzs.a libzlibstatic.a
+      PATHS "${SAM_DEPS_ROOT}/lib" "${SAM_DEPS_ROOT}/lib64" NO_DEFAULT_PATH)
+    if(SAM_ZLIB_ARCHIVE)
+      set(ZLIB_LIBRARY "${SAM_ZLIB_ARCHIVE}")
+    endif()
+  endif()
+  find_package(ZLIB REQUIRED)
+  sam_add_program(niftipeak_c Mains/NIFTIPeak/NIFTIPeak.c NIFTIPeak-c)
+  target_include_directories(niftipeak_c BEFORE PRIVATE "${NIFTI2_INCLUDE_DIR}")
+  target_link_libraries(niftipeak_c PRIVATE "${NIFTI2_LIBRARY}" "${ZNZ_LIBRARY}" ZLIB::ZLIB)
+endif()
+
 add_executable(stats_1d Mains/3dNormalize/1dstats.c)
 set_target_properties(stats_1d PROPERTIES OUTPUT_NAME 1dstats)
 target_compile_features(stats_1d PRIVATE c_std_17)
@@ -255,6 +277,8 @@ install(FILES LICENSE LICENSE.package THIRD_PARTY_NOTICES.md
 install(FILES
   "${SAM_DEPS_ROOT}/share/samsrc-licenses/GSL-GPL-3.0.txt"
   "${SAM_DEPS_ROOT}/share/samsrc-licenses/FFTW-GPL-2.0-or-later.txt"
+  "${SAM_DEPS_ROOT}/share/samsrc-licenses/NIFTI-LICENSE.txt"
+  "${SAM_DEPS_ROOT}/share/samsrc-licenses/ZLIB-LICENSE.txt"
   DESTINATION samsrc/licenses COMPONENT python OPTIONAL
 )
 

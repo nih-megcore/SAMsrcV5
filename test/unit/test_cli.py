@@ -25,6 +25,7 @@ def run(*args: str, input_text: str | None = None) -> subprocess.CompletedProces
 def test_expected_build_artifacts_exist() -> None:
     expected = {
         "1dstats",
+        "NIFTIPeak",
         "OPMsim",
         "meshnorm",
         "orthohull",

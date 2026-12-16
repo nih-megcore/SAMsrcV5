@@ -51,6 +51,8 @@ Repository = "https://github.com/nih-megcore/SAMsrcV5"
 "meshnorm" = "samsrc.launcher:meshnorm"
 "mkGiiAtlas.py" = "samsrc.launcher:mk_gii_atlas"
 "mkGiiAtlas" = "samsrc.launcher:mk_gii_atlas"
+"NIFTIPeak" = "samsrc.niftipeak:main"
+"NIFTIPeak-c" = "samsrc.launcher:niftipeak_c"
 "OPMsim" = "samsrc.launcher:opm_sim"
 "orthohull" = "samsrc.launcher:orthohull"
 "orthohull.py" = "samsrc.launcher:orthohull_python"
@@ -88,6 +90,7 @@ sdist.include = [
 
 [tool.scikit-build.cmake.define]
 SAM_BUILD_TESTING = "OFF"
+SAM_ENABLE_NIFTIPEAK_C = "ON"
 
 [tool.pytest.ini_options]
 markers = [

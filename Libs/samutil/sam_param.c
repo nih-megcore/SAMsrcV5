@@ -90,6 +90,7 @@ PARM_TABLE Parm_table[] = {
     { 1, "BlockName", NULL, stringfn, "MARKNAME", "epoch marker name", NULL },
 
     // These are for NIFTIPeak
+    { 1, "PeakImage", "i", stringfn, "IMAGE", "NIfTI image path or name in the SAM input directory", NULL },
     { 1, "Threshold", "t", doublefn, "THRESH", "image threshold", NULL },
     { 1, "SearchRadius", "s", doublefn, "RADIUS", "search radius in cm", NULL },
     { 1, "NumMaxima", "n", intfn, "N", "number of maxima to list (default 10)", NULL },
